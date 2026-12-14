@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { useState } from "react";
+import type React from "react";
+import { HeroStage, type HeroSlide } from "@/components/hero-stage";
 import { pageHead, EMAIL, PHONE } from "@/config";
 import { locations } from "@/data/locations";
 import { CheckItem, Faq, Intro } from "@/components/ui-bits";
@@ -28,27 +30,81 @@ const faqs: [string,string][] = [
   ["How long does a wash take?","Just a few minutes, depending on the package."],
 ];
 
+// H01 Flow Field — left text over a flowing water-line canvas, then photo slides.
+// Header is fixed and transparent (80px) and sits over the hero, so the copy is padded down by it.
+const HERO_H = "h-[max(520px,min(640px,calc(100svh-120px)))] md:h-[min(76svh,720px)] lg:h-[max(560px,min(80svh,750px))]";
+
+function Copy({ badge, title, body, main = false, primary, secondary }: {
+  badge: string; title: React.ReactNode; body: string; main?: boolean;
+  primary: { label: string; to: string; hash?: string; pin?: boolean };
+  secondary: { label: string; href: string };
+}) {
+  const H = main ? "h1" : "h2";
+  return (
+    <div className="container-ww flex h-full flex-col justify-center pt-20 pb-14">
+      <div className="max-w-[620px]">
+        <span data-hero-in className="badge-hero"><span className="mint-dot" />{badge}</span>
+        <H data-hero-title className="display mt-6 md:mt-7" style={{ fontSize: "clamp(42px,6.4vw,88px)", lineHeight: .98 }}>{title}</H>
+        <p data-hero-in className="mt-5 max-w-[500px] text-[17px] text-body md:mt-6 md:text-[19px]">{body}</p>
+        <div data-hero-in className="mt-7 flex flex-wrap gap-3 md:mt-9">
+          <Link to={primary.to} {...(primary.hash ? { hash: primary.hash } : {})} className="btn btn-primary">{primary.pin && <MapPin className="h-5 w-5" />}{primary.label}</Link>
+          <a href={secondary.href} className="btn btn-secondary">{secondary.label}<ArrowRight className="h-5 w-5" /></a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const SLIDES: HeroSlide[] = [
+  {
+    kind: "designed", canvas: "flow", reveal: "fade", textFx: "lines",
+    content: <Copy main badge="Open now · 24 hours · 7 days" title={<>Showroom shine.<br /><span className="text-accent2">Any hour.</span></>}
+      body="Soft cloth or touchless, in and out in minutes. Five Washworld locations across the Lower Mainland and Fraser Valley, always open."
+      primary={{ label: "Find Your Nearest Wash", to: "/locations", pin: true }} secondary={{ label: "Compare Packages", href: "#pricing" }} />,
+  },
+  {
+    kind: "photo", src: "/images/hero-b.webp", alt: "White car under blue LED wash arches", reveal: "shutters", textFx: "words",
+    content: <Copy badge="Packages from $16" title={<>Foam, wax,<br /><span className="text-accent2">spot-free finish.</span></>}
+      body="Every package includes undercarriage blast, presoak, high-pressure rinse, spot-free rinse and dryer."
+      primary={{ label: "Pick Your Package", to: "/", hash: "pricing" }} secondary={{ label: "Bundle Deals", href: "/bundle-promotions" }} />,
+  },
+  {
+    kind: "photo", src: "/images/hero/washworld-surrey-car-wash.webp", alt: "Washworld Newton Surrey car wash bays", reveal: "circle", textFx: "blur",
+    content: <Copy badge="Soft cloth or touchless" title={<>Heavy grime or<br /><span className="text-accent2">a quick refresh.</span></>}
+      body="Soft cloth lifts mud and road film. Touchless keeps everything off your paint. Pick what your car needs today."
+      primary={{ label: "Compare Wash Types", to: "/", hash: "wash" }} secondary={{ label: "See Prices", href: "#pricing" }} />,
+  },
+  {
+    kind: "photo", src: "/images/hero/washworld-abbotsford-car-wash.webp", alt: "Washworld Abbotsford car wash with soft cloth and touchless bays", reveal: "diagonal", textFx: "chars",
+    content: <Copy badge="Serving BC drivers since 2001" title={<>Five locations.<br /><span className="text-accent2">Never closed.</span></>}
+      body="Surrey, Richmond, Abbotsford, Maple Ridge and Chilliwack. Pull in at 6 am or midnight."
+      primary={{ label: "Find a Location", to: "/locations", pin: true }} secondary={{ label: "Contact Us", href: "/contact" }} />,
+  },
+];
+
+function HeroSlider() {
+  return (
+    <HeroStage
+      slides={SLIDES}
+      className={`bg-hero ${HERO_H}`}
+      overlay="linear-gradient(180deg, rgba(5,10,22,.8) 0%, rgba(5,10,22,0) 24%), linear-gradient(90deg, rgba(5,10,22,.9) 0%, rgba(5,10,22,.62) 50%, rgba(5,10,22,.25) 100%)"
+      designedBg="radial-gradient(120% 90% at 78% 45%, #0f2a5c 0%, #081430 45%, #050A16 100%)"
+      canvasColor="#5AAEFF"
+      accent="#3BFFB0"
+    />
+  );
+}
+
 function Home() {
   const [tab, setTab] = useState<"soft" | "touch">("soft");
   const plan = plans[tab];
   return (
     <>
-      <section className="relative min-h-[780px] md:min-h-[900px] overflow-hidden bg-hero flex flex-col">
-        <img src="/images/hero-b.webp" alt="Car under blue LED wash arches at night" className="absolute inset-0 h-full w-full object-cover object-[72%_50%] md:object-[68%_50%]" />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(5,10,22,.85) 0%, rgba(5,10,22,0) 22%, rgba(5,10,22,0) 55%, #070C1A 100%)" }} />
-        <div className="absolute inset-0 md:hidden" style={{ background: "linear-gradient(90deg, rgba(5,10,22,.85), rgba(5,10,22,.35))" }} />
-        <div className="absolute inset-0 max-md:hidden" style={{ background: "linear-gradient(90deg, rgba(5,10,22,.7), transparent 60%)" }} />
-        <div className="container-ww relative flex-1 flex flex-col justify-end pt-36 md:pt-48 pb-14 w-full">
-          <div className="max-w-[620px]">
-            <span className="badge-hero"><span className="mint-dot" />Open now · 24 hours · 7 days</span>
-            <h1 className="display mt-7" style={{ fontSize: "clamp(44px,6.4vw,88px)", lineHeight: .98 }}>Showroom shine.<br /><span className="text-accent2">Any hour.</span></h1>
-            <p className="mt-6 max-w-[500px] text-[19px] text-body">Soft cloth or touchless, in and out in minutes. Five Washworld locations across the Lower Mainland and Fraser Valley — always open, always ready.</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link to="/locations" className="btn btn-primary"><MapPin className="h-5 w-5" />Find Your Nearest Wash</Link>
-              <a href="#pricing" className="btn btn-secondary">Compare Packages<ArrowRight className="h-5 w-5" /></a>
-            </div>
-          </div>
-          <div className="mt-16 grid gap-px overflow-hidden rounded-[20px] bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+      <HeroSlider />
+
+      <section className="bg-hero" aria-label="Washworld at a glance">
+        <div className="container-ww py-8">
+          <div className="grid gap-px overflow-hidden rounded-[20px] bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
             {stats.map(([a,b]) => <div key={a} className="bg-[rgba(7,12,26,.82)] p-6 backdrop-blur"><div className="display text-[30px]">{a}</div><div className="mt-2 text-[13px] text-muted-foreground">{b}</div></div>)}
           </div>
         </div>
