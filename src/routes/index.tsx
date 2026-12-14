@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { HeroStage, type HeroSlide } from "@/components/hero-stage";
 import { pageHead, EMAIL, PHONE } from "@/config";
 import { locations } from "@/data/locations";
 import { CheckItem, Faq, Intro } from "@/components/ui-bits";
@@ -28,31 +29,78 @@ const faqs: [string,string][] = [
   ["How long does a wash take?","Just a few minutes, depending on the package."],
 ];
 
+// Hero工廠 H01 Flow Field — left-aligned copy, water-like flow canvas on the designed slide,
+// photo slides reveal shutters -> circle -> diagonal. Header (h-20) floats over the hero.
+const HERO_H = "h-[max(480px,min(600px,calc(100svh-120px)))] md:h-[min(72svh,660px)] lg:h-[max(540px,min(80svh,750px,calc(100svh-110px)))]";
+
+function Copy({ eyebrow, title, body, main = false, primary, secondary }: { eyebrow: ReactNode; title: ReactNode; body: string; main?: boolean; primary: ReactNode; secondary: ReactNode }) {
+  const H = main ? "h1" : "h2";
+  return (
+    <div className="container-ww flex h-full flex-col justify-center pt-20 pb-12">
+      <div className="max-w-[640px]">
+        <div data-hero-in>{eyebrow}</div>
+        <H data-hero-title className="display mt-6" style={{ fontSize: "clamp(42px,6.2vw,88px)", lineHeight: .98 }}>{title}</H>
+        <p data-hero-in className="mt-6 max-w-[500px] text-[17px] text-body md:text-[19px]">{body}</p>
+        <div data-hero-in className="mt-8 flex flex-wrap gap-3">{primary}{secondary}</div>
+      </div>
+    </div>
+  );
+}
+
+const Tag = ({ children }: { children: string }) => <span className="badge-hero"><span className="mint-dot" />{children}</span>;
+const FindBtn = () => <Link to="/locations" className="btn btn-primary"><MapPin className="h-5 w-5" />Find Your Nearest Wash</Link>;
+
+const SLIDES: HeroSlide[] = [
+  {
+    kind: "designed", canvas: "flow", reveal: "fade", textFx: "chars",
+    content: <Copy main eyebrow={<Tag>Open now · 24 hours · 7 days</Tag>} title={<>Showroom shine.<br /><span className="text-accent2">Any hour.</span></>}
+      body="Soft cloth or touchless, in and out in minutes. Five Washworld locations across the Lower Mainland and Fraser Valley, always open, always ready."
+      primary={<FindBtn />} secondary={<a href="#pricing" className="btn btn-secondary">Compare Packages<ArrowRight className="h-5 w-5" /></a>} />,
+  },
+  {
+    kind: "photo", src: "/images/hero-b.webp", alt: "Car under blue LED wash arches at night", reveal: "shutters", textFx: "words",
+    content: <Copy eyebrow={<p className="eyebrow !mb-0 !text-[#B9DAFF]">01 — Pick your finish</p>} title={<>In and out<br /><span className="text-accent2">in minutes.</span></>}
+      body="Packages from $16. Every wash includes undercarriage blast, presoak, high-pressure and spot-free rinse, and dryer."
+      primary={<a href="#pricing" className="btn btn-primary">See Wash Packages<ArrowRight className="h-5 w-5" /></a>} secondary={<a href="#wash" className="btn btn-secondary">Soft Cloth or Touchless?</a>} />,
+  },
+  {
+    kind: "photo", src: "/images/hero-maple-ridge.webp", alt: "Washworld touchless automatic car wash and polisher in Maple Ridge", reveal: "circle", textFx: "lines",
+    content: <Copy eyebrow={<p className="eyebrow !mb-0 !text-[#B9DAFF]">02 — Touchless</p>} title={<>Nothing touches<br /><span className="text-accent2">your paint.</span></>}
+      body="High-pressure water and premium chemistry. Fast, safe and ideal for regular upkeep between details."
+      primary={<FindBtn />} secondary={<Link to="/locations/$slug" params={{ slug: "maple-ridge" }} className="btn btn-secondary">Maple Ridge Location<ArrowRight className="h-5 w-5" /></Link>} />,
+  },
+  {
+    kind: "photo", src: "/images/hero-chilliwack.webp", alt: "Washworld soft cloth automatic car wash in Chilliwack", reveal: "diagonal", textFx: "blur",
+    content: <Copy eyebrow={<p className="eyebrow !mb-0 !text-[#B9DAFF]">03 — Bundle deals</p>} title={<>Wash more.<br /><span className="text-accent2">Pay less.</span></>}
+      body="Save with 4-wash bundles and members-only promotions in the Washworld app."
+      primary={<Link to="/bundle-promotions" className="btn btn-primary">See Bundle Deals<ArrowRight className="h-5 w-5" /></Link>} secondary={<a href="#app" className="btn btn-secondary">Get the App</a>} />,
+  },
+];
+
+function HeroSlider() {
+  return (
+    <HeroStage
+      slides={SLIDES}
+      className={`bg-hero ${HERO_H}`}
+      overlay="linear-gradient(180deg, rgba(5,10,22,.8) 0%, rgba(5,10,22,.15) 24%, rgba(5,10,22,.2) 60%, rgba(7,12,26,.9) 100%), linear-gradient(90deg, rgba(5,10,22,.88) 0%, rgba(5,10,22,.55) 55%, rgba(5,10,22,.25) 100%)"
+      designedBg="radial-gradient(90% 80% at 80% 35%, #0E2A66 0%, #071533 45%, #050A16 100%)"
+      canvasColor="#5AAEFF"
+      accent="#2F8CFF"
+    />
+  );
+}
+
 function Home() {
   const [tab, setTab] = useState<"soft" | "touch">("soft");
   const plan = plans[tab];
   return (
     <>
-      <section className="relative min-h-[780px] md:min-h-[900px] overflow-hidden bg-hero flex flex-col">
-        <img src="/images/hero-b.webp" alt="Car under blue LED wash arches at night" className="absolute inset-0 h-full w-full object-cover object-[72%_50%] md:object-[68%_50%]" />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(5,10,22,.85) 0%, rgba(5,10,22,0) 22%, rgba(5,10,22,0) 55%, #070C1A 100%)" }} />
-        <div className="absolute inset-0 md:hidden" style={{ background: "linear-gradient(90deg, rgba(5,10,22,.85), rgba(5,10,22,.35))" }} />
-        <div className="absolute inset-0 max-md:hidden" style={{ background: "linear-gradient(90deg, rgba(5,10,22,.7), transparent 60%)" }} />
-        <div className="container-ww relative flex-1 flex flex-col justify-end pt-36 md:pt-48 pb-14 w-full">
-          <div className="max-w-[620px]">
-            <span className="badge-hero"><span className="mint-dot" />Open now · 24 hours · 7 days</span>
-            <h1 className="display mt-7" style={{ fontSize: "clamp(44px,6.4vw,88px)", lineHeight: .98 }}>Showroom shine.<br /><span className="text-accent2">Any hour.</span></h1>
-            <p className="mt-6 max-w-[500px] text-[19px] text-body">Soft cloth or touchless, in and out in minutes. Five Washworld locations across the Lower Mainland and Fraser Valley — always open, always ready.</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link to="/locations" className="btn btn-primary"><MapPin className="h-5 w-5" />Find Your Nearest Wash</Link>
-              <a href="#pricing" className="btn btn-secondary">Compare Packages<ArrowRight className="h-5 w-5" /></a>
-            </div>
-          </div>
-          <div className="mt-16 grid gap-px overflow-hidden rounded-[20px] bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
-            {stats.map(([a,b]) => <div key={a} className="bg-[rgba(7,12,26,.82)] p-6 backdrop-blur"><div className="display text-[30px]">{a}</div><div className="mt-2 text-[13px] text-muted-foreground">{b}</div></div>)}
-          </div>
+      <HeroSlider />
+      <section aria-label="Washworld at a glance" className="bg-hero"><div className="container-ww py-8">
+        <div className="grid gap-px overflow-hidden rounded-[20px] bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map(([a,b]) => <div key={a} className="bg-[rgba(7,12,26,.82)] p-6"><div className="display text-[30px]">{a}</div><div className="mt-2 text-[13px] text-muted-foreground">{b}</div></div>)}
         </div>
-      </section>
+      </div></section>
 
       <section id="wash" className="section scroll-mt-20"><div className="container-ww">
         <Intro eyebrow="01 — Choose your wash" title={<>Two ways to clean.<br />One standard of finish.</>} text="Not sure which to pick? Heavy grime calls for soft cloth. A quick refresh between details is what touchless does best." />
