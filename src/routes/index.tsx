@@ -31,17 +31,19 @@ const faqs: [string,string][] = [
 
 // Hero工廠 H01 Flow Field — left-aligned copy, water-like flow canvas on the designed slide,
 // photo slides reveal shutters -> circle -> diagonal. Header (h-20) floats over the hero.
-const HERO_H = "h-[max(480px,min(600px,calc(100svh-120px)))] md:h-[min(72svh,660px)] lg:h-[max(540px,min(80svh,750px,calc(100svh-110px)))]";
+// Sizes include the 80px transparent header: phone max(440,min(560,100svh-80-120))+80,
+// tablet portrait min(70svh,640)+80, laptop/desktop min(80svh,750,100svh-80-64)+80 (never <460+80).
+const HERO_H = "h-[max(520px,min(640px,calc(100svh-120px)))] md:h-[min(calc(70svh+80px),720px)] lg:h-[max(540px,min(calc(80svh+80px),830px,calc(100svh-64px)))]";
 
 function Copy({ eyebrow, title, body, main = false, primary, secondary }: { eyebrow: ReactNode; title: ReactNode; body: string; main?: boolean; primary: ReactNode; secondary: ReactNode }) {
   const H = main ? "h1" : "h2";
   return (
-    <div className="container-ww flex h-full flex-col justify-center pt-20 pb-12">
+    <div className="container-ww flex h-full flex-col justify-center pt-20 pb-16">
       <div className="max-w-[640px]">
         <div data-hero-in>{eyebrow}</div>
-        <H data-hero-title className="display mt-6" style={{ fontSize: "clamp(42px,6.2vw,88px)", lineHeight: .98 }}>{title}</H>
-        <p data-hero-in className="mt-6 max-w-[500px] text-[17px] text-body md:text-[19px]">{body}</p>
-        <div data-hero-in className="mt-8 flex flex-wrap gap-3">{primary}{secondary}</div>
+        <H data-hero-title className="display mt-6 [@media(max-height:700px)]:mt-3" style={{ fontSize: "clamp(42px,6.2vw,88px)", lineHeight: .98 }}>{title}</H>
+        <p data-hero-in className="mt-6 max-w-[500px] text-[17px] text-body md:text-[19px] [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:text-[15px] max-sm:[@media(max-height:700px)]:hidden">{body}</p>
+        <div data-hero-in className="mt-8 flex flex-wrap gap-3 [@media(max-height:700px)]:mt-4">{primary}{secondary}</div>
       </div>
     </div>
   );
