@@ -119,15 +119,15 @@ export function NightMap({ onHour, paused = false, className = "" }: { onHour?: 
         const tag = mobile ? 0 : ctx.measureText("OPEN").width + 10;
         const boxW = tw + tag + 12;
         const right = x + ms * 0.7 + boxW < W - 6;
-        const lx = right ? x + ms * 0.7 : x - ms * 0.7 - boxW + 8, ly = y - ms * 0.15 + (mobile && i % 2 ? ms * 0.55 : 0);
+        const lx = right ? x + ms * 0.7 : x - ms * 0.7 - boxW + 8, ly = y - ms * 0.15 + (mobile ? (i % 2 ? ms * 0.95 : -ms * 0.75) : 0);
         ctx.fillStyle = "rgba(10,14,19,.78)"; ctx.fillRect(lx - 4, ly - 10, boxW, 20);
         ctx.fillStyle = "#E9EEF3"; ctx.fillText(label, lx + 2, ly);
         if (!mobile) { ctx.fillStyle = "#FF5A3C"; ctx.fillText("OPEN", lx + tw + 10, ly); }
       });
       ctx.font = `italic 500 ${mobile ? 11 : 13}px "Albert Sans Variable", sans-serif`;
       ctx.fillStyle = "rgba(167,179,191,.75)";
-      const [fx, fy] = P([590, 262]); ctx.fillText("Fraser River", fx, fy + 18);
-      const [hx, hy] = P([600, 330]); ctx.fillText("Hwy 1", hx, hy + 18);
+      if (!mobile) { const [fx, fy] = P([590, 262]); ctx.fillText("Fraser River", fx, fy + 18); }
+      if (!mobile) { const [hx, hy] = P([600, 330]); ctx.fillText("Hwy 1", hx, hy + 18); }
     }
 
     function frame(now: number) {

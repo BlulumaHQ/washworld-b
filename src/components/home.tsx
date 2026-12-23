@@ -90,11 +90,12 @@ function MenuBoard() {
             <p className="font-display text-[26px] font-extrabold uppercase md:text-[32px]">{T.label} <span className="text-dim">· per wash</span></p>
             <p className="text-[16px] text-dim">{T.best}</p>
           </div>
+          <p className="px-5 pt-3 text-[14px] font-semibold text-neon2 md:hidden">Swipe the board for all {T.packs.length} prices →</p>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-left">
+            <table className="w-full min-w-[560px] border-collapse text-left">
               <thead>
                 <tr>
-                  <th className="sticky left-0 z-[1] w-[38%] bg-night2 px-5 py-5 text-[14px] font-bold uppercase tracking-[.14em] text-dim md:px-8" scope="col">Station</th>
+                  <th className="sticky left-0 z-[1] w-[38%] max-md:w-[150px] bg-night2 px-5 py-5 text-[14px] font-bold uppercase tracking-[.14em] text-dim md:px-8" scope="col">Station</th>
                   {T.packs.map((p) => (
                     <th key={p.name} scope="col" className={`px-3 py-5 text-center align-bottom ${p.popular ? "bg-neon/10" : ""}`}>
                       {p.popular && <span className="mb-2 inline-block rounded-[3px] bg-neon px-2 py-0.5 text-[12px] font-bold uppercase tracking-[.1em] text-night">Most popular</span>}
@@ -107,7 +108,7 @@ function MenuBoard() {
               <tbody>
                 {T.steps.map((s, i) => (
                   <tr key={s} className="border-t border-rule/70">
-                    <th scope="row" className="sticky left-0 z-[1] bg-night2 px-5 py-3 text-[16px] font-medium md:px-8">{s}</th>
+                    <th scope="row" className="sticky left-0 z-[1] bg-night2 px-4 py-3 text-[15px] font-medium max-md:max-w-[150px] md:px-8 md:text-[16px]">{s}</th>
                     {T.packs.map((p) => (
                       <td key={p.name} className={`px-3 py-3 text-center ${p.popular ? "bg-neon/10" : ""}`}>
                         {i < p.steps
